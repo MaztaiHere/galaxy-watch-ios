@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse – design pass 1</title>
+<style>
+/* Colours: Apple system tokens (apple-system-colors.css). Neutrals: canvas #F5F5F7 / #08080A, elevated #1C1C1E (gray6 dark). */
+:root {
+  --red:#FF383C; --orange:#FF8D28; --yellow:#FFCC00; --green:#34C759; --mint:#00C8B3; --cyan:#00C0E8;
+  --blue:#0088FF; --indigo:#6155F5; --purple:#CB30E0; --pink:#FF2D55;
+  --canvas:#F5F5F7; --surface:#FFFFFF; --label:#1D1D1F; --label2:rgba(0,0,0,.60); --label3:rgba(0,0,0,.45);
+  --hair:rgba(0,0,0,.08); --track:rgba(0,0,0,.07); --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.06);
+  --page:#E4E4E8; --family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+}
+:root[data-theme="dark"] {
+  --red:#FF4245; --orange:#FF9230; --yellow:#FFD600; --green:#30D158; --mint:#00DAC3; --cyan:#3CD3FE;
+  --blue:#0091FF; --indigo:#6D7CFF; --purple:#DB34F2; --pink:#FF375F;
+  --canvas:#08080A; --surface:#1C1C1E; --label:#F5F5F7; --label2:rgba(245,245,247,.62); --label3:rgba(245,245,247,.50);
+  --hair:rgba(255,255,255,.09); --track:rgba(255,255,255,.09); --shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  --page:#000;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--page);color:var(--label);font-family:var(--family);-webkit-font-smoothing:antialiased;padding:32px 16px 48px}
+.top{max-width:1760px;margin:0 auto 24px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.top h1{font-size:1.75rem;line-height:2.125rem;font-weight:600;letter-spacing:-.02em}
+.top p{font-size:.8125rem;line-height:1.125rem;color:var(--label2)}
+.toggle{font:inherit;font-size:.9375rem;color:var(--blue);background:none;border:0;min-height:44px;padding:0 8px;cursor:pointer}
+.toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;max-width:1760px;margin:0 auto}
+.phone{width:393px;height:852px;background:var(--canvas);border-radius:52px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 10px #111,0 30px 60px rgba(0,0,0,.35)}
+.status{height:54px;padding:18px 32px 0;display:flex;justify-content:space-between;font-size:.9375rem;font-weight:600;flex:none}
+.scroll{flex:1;overflow:hidden;padding:0 16px}
+.large{font-size:2.125rem;line-height:2.5625rem;font-weight:700;letter-spacing:-.03em;margin:6px 4px 2px}
+.sub{font-size:.9375rem;line-height:1.25rem;color:var(--label2);margin:0 4px 16px}
+.num{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.03em}
+.group{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;position:relative}
+.item + .item::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--hair)}
+.tile{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff}
+.tile svg{width:16px;height:16px}
+.item .t{flex:1;font-size:1.0625rem;line-height:1.375rem}
+.item .v{font-size:1.0625rem;color:var(--label2);font-variant-numeric:tabular-nums}
+.item .v b{color:var(--label);font-weight:600}
+.hero{background:var(--surface);border-radius:28px;box-shadow:var(--shadow);padding:20px 20px 18px;display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
+.ring{position:relative;width:176px;height:176px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .big{font-size:3.5rem;line-height:3.5rem;letter-spacing:-.04em}
+.cap{font-size:.8125rem;line-height:1.125rem;color:var(--label2)}
+.heroline{font-size:1.0625rem;line-height:1.375rem;font-weight:600;margin-top:10px;text-align:center;letter-spacing:-.01em}
+.section{font-size:1.375rem;line-height:1.75rem;font-weight:600;letter-spacing:-.02em;margin:22px 4px 10px}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.card .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.card .head .t{font-size:1.0625rem;font-weight:600}
+.bigval{font-size:2.5rem;line-height:2.75rem;letter-spacing:-.04em}
+.bigval small{font-size:1.0625rem;color:var(--label2);font-weight:400;letter-spacing:0;margin-left:4px}
+.note{font-size:.75rem;line-height:1rem;color:var(--label2);margin-top:10px}
+.pill{display:block;width:100%;min-height:50px;border:0;border-radius:999px;background:var(--label);color:var(--canvas);font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer;margin-top:14px}
+.pill:active{opacity:.82}.pill:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.tabbar{flex:none;height:84px;padding:8px 8px 0;display:flex;justify-content:space-around;border-top:1px solid var(--hair);background:var(--canvas)}
+.tab{width:80px;height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--label3);font-size:.6875rem;line-height:.8125rem}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--blue)}
+svg text{font-family:var(--family)}
+.legend{display:flex;gap:14px;font-size:.75rem;color:var(--label2);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.foot{max-width:1000px;margin:28px auto 0;font-size:.8125rem;line-height:1.125rem;color:var(--label2);text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.5a2 2 0 0 0-1.9 1.5l-2.4 8.4a.25.25 0 0 1-.5 0L9.2 2.2a.25.25 0 0 0-.5 0L6.4 10.5A2 2 0 0 1 4.5 12H2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 8v6M8 10l4 1 4-1M9 21l3-7 3 7"/></symbol>
+</svg>
+
+<div class="top">
+  <div><h1>Pulse – design pass 1</h1><p>Layout reference with sample data. Final app is native SwiftUI with SF Symbols. Stages, BP and VO2 max are labelled as estimates on purpose.</p></div>
+  <button class="toggle" id="theme" type="button">Switch to light</button>
+</div>
+
+<div class="row">
+
+<!-- 1 TODAY -->
+<section class="phone" aria-label="Today screen">
+  <div class="status"><span>9:41</span><span>Sample</span></div>
+  <div class="scroll">
+    <h2 class="large">Today</h2>
+    <p class="sub">Friday 7 November</p>
+    <div class="hero">
+      <div class="ring" role="img" aria-label="Recovery 72 percent">
+        <svg viewBox="0 0 176 176"><circle cx="88" cy="88" r="76" fill="none" stroke="var(--track)" stroke-width="14"/><circle cx="88" cy="88" r="76" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="343.8 477.5"/></svg>
+        <div class="c"><span class="num big">72</span><span class="cap">Recovery</span></div>
+      </div>
+      <p class="heroline">Primed for a harder session</p>
+      <p class="cap" style="margin-top:2px">HRV is 12% above your 30-day baseline</p>
+    </div>
+    <div class="group">
+      <div class="item"><span class="tile" style="background:var(--indigo)"><svg><use href="#i-moon"/></svg></span><span class="t">Sleep</span><span class="v"><b>7 h 12 min</b></span></div>
+      <div class="item"><span class="tile" style="background:var(--blue)"><svg><use href="#i-bolt"/></svg></span><span class="t">Strain</span><span class="v"><b>9.4</b> of 21</span></div>
+      <div class="item"><span class="tile" style="background:var(--green)"><svg><use href="#i-pulse"/></svg></span><span class="t">HRV</span><span class="v"><b>58</b> ms</span></div>
+      <div class="item"><span class="tile" style="background:var(--red)"><svg><use href="#i-heart"/></svg></span><span class="t">Resting heart rate</span><span class="v"><b>54</b> bpm</span></div>
+    </div>
+    <p class="note" style="margin:12px 8px 0">Recovery compares your HRV, resting heart rate, breathing and sleep with your own recent baseline. It is Pulse's own model.</p>
+  </div>
+  <nav class="tabbar" aria-label="Main">
+    <span class="tab on"><svg><use href="#i-sun"/></svg>Today</span>
+    <span class="tab"><svg><use href="#i-moon"/></svg>Sleep</span>
+    <span class="tab"><svg><use href="#i-heart"/></svg>Heart</span>
+    <span class="tab"><svg><use href="#i-body"/></svg>Body</span>
+  </nav>
+</section>
+
+<!-- 2 SLEEP -->
+<section class="phone" aria-label="Sleep screen">
+  <div class="status"><span>9:41</span><span>Sample</span></div>
+  <div class="scroll">
+    <h2 class="large">Sleep</h2>
+    <p class="sub">11:18 pm – 6:30 am</p>
+    <div class="card">
+      <div class="head"><span class="bigval num">7<small>h</small> 12<small>min</small></span><span class="cap">Estimated</span></div>
+      <svg id="hyp" viewBox="0 0 333 150" width="100%" role="img" aria-label="Sleep stages across the night"></svg>
+      <div class="legend"><span><i style="background:var(--orange)"></i>Awake</span><span><i style="background:var(--cyan)"></i>REM</span><span><i style="background:var(--indigo);opacity:.7"></i>Light</span><span><i style="background:var(--indigo)"></i>Deep</span></div>
+    </div>
+    <h3 class="section">Stages</h3>
+    <div class="group">
+      <div class="item"><span class="t">Deep</span><span class="v"><b>1 h 24 min</b> · 19%</span></div>
+      <div class="item"><span class="t">REM</span><span class="v"><b>1 h 48 min</b> · 25%</span></div>
+      <div class="item"><span class="t">Light</span><span class="v"><b>3 h 50 min</b> · 53%</span></div>
+      <div class="item"><span class="t">Awake</span><span class="v"><b>10 min</b></span></div>
+    </div>
+    <p class="note" style="margin:12px 8px 0">Stages are estimated from wrist movement and heart rate, not a sleep lab. Sleep versus awake is more reliable than the individual stages.</p>
+  </div>
+  <nav class="tabbar" aria-label="Main">
+    <span class="tab"><svg><use href="#i-sun"/></svg>Today</span>
+    <span class="tab on"><svg><use href="#i-moon"/></svg>Sleep</span>
+    <span class="tab"><svg><use href="#i-heart"/></svg>Heart</span>
+    <span class="tab"><svg><use href="#i-body"/></svg>Body</span>
+  </nav>
+</section>
+
+<!-- 3 HEART -->
+<section class="phone" aria-label="Heart screen">
+  <div class="status"><span>9:41</span><span>Sample</span></div>
+  <div class="scroll">
+    <h2 class="large">Heart</h2>
+    <p class="sub">30 days</p>
+    <div class="card">
+      <div class="head"><span class="t">Heart rate variability</span><span class="cap">RMSSD, during sleep</span></div>
+      <div class="bigval num">58<small>ms</small></div>
+      <svg id="hrv" viewBox="0 0 333 150" width="100%" role="img" aria-label="HRV over 30 days against personal baseline range"></svg>
+      <div class="legend"><span><i style="background:var(--green)"></i>Nightly</span><span><i style="background:var(--track);border:1px solid var(--label3)"></i>Your usual range</span></div>
+      <p class="note">Measured in 5-minute windows while asleep. 2.1% of beats were corrected.</p>
+    </div>
+    <div class="group" style="margin-top:12px">
+      <div class="item"><span class="tile" style="background:var(--red)"><svg><use href="#i-heart"/></svg></span><span class="t">Resting heart rate</span><span class="v"><b>54</b> bpm</span></div>
+      <div class="item"><span class="tile" style="background:var(--mint)"><svg><use href="#i-pulse"/></svg></span><span class="t">Breathing rate</span><span class="v"><b>14.6</b> / min</span></div>
+      <div class="item"><span class="tile" style="background:var(--cyan)"><svg><use href="#i-sun"/></svg></span><span class="t">Blood oxygen</span><span class="v"><b>97</b> %</span></div>
+    </div>
+  </div>
+  <nav class="tabbar" aria-label="Main">
+    <span class="tab"><svg><use href="#i-sun"/></svg>Today</span>
+    <span class="tab"><svg><use href="#i-moon"/></svg>Sleep</span>
+    <span class="tab on"><svg><use href="#i-heart"/></svg>Heart</span>
+    <span class="tab"><svg><use href="#i-body"/></svg>Body</span>
+  </nav>
+</section>
+
+<!-- 4 BODY -->
+<section class="phone" aria-label="Body screen">
+  <div class="status"><span>9:41</span><span>Sample</span></div>
+  <div class="scroll">
+    <h2 class="large">Body</h2>
+    <p class="sub">Estimates, not diagnoses</p>
+    <div class="card">
+      <div class="head"><span class="t">Blood pressure trend</span><span class="cap">Cuff-calibrated</span></div>
+      <div class="bigval num">122<small>/ 78 mmHg</small></div>
+      <svg id="bp" viewBox="0 0 333 120" width="100%" role="img" aria-label="Systolic estimate over 14 days with error band"></svg>
+      <p class="note">Typical error is about ±10 mmHg and grows with time since your last cuff reading (6 days ago). Not for medical decisions.</p>
+      <button class="pill" type="button">Add Cuff Reading</button>
+    </div>
+    <div class="group" style="margin-top:12px">
+      <div class="item"><span class="tile" style="background:var(--orange)"><svg><use href="#i-bolt"/></svg></span><span class="t">Fitness (VO2 max)</span><span class="v"><b>41</b> ± 6</span></div>
+      <div class="item"><span class="tile" style="background:var(--pink)"><svg><use href="#i-pulse"/></svg></span><span class="t">Rhythm check</span><span class="v">No alert</span></div>
+    </div>
+    <p class="note" style="margin:12px 8px 0">Fitness is a rough trend. Wrist estimates often miss by 10–15%. Rhythm check is a research model and cannot detect a heart attack or diagnose a condition.</p>
+  </div>
+  <nav class="tabbar" aria-label="Main">
+    <span class="tab"><svg><use href="#i-sun"/></svg>Today</span>
+    <span class="tab"><svg><use href="#i-moon"/></svg>Sleep</span>
+    <span class="tab"><svg><use href="#i-heart"/></svg>Heart</span>
+    <span class="tab on"><svg><use href="#i-body"/></svg>Body</span>
+  </nav>
+</section>
+
+</div>
+<p class="foot">All numbers are sample data. Colour appears only in data and icon tiles; chrome stays neutral. Colours are Apple system tokens in both appearances.</p>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e};
+
+// Hypnogram: [stage, minutes] from 23:18 to 06:30 (432 min). stage 0 awake,1 REM,2 light,3 deep
+(function(){
+  const svg=document.getElementById('hyp'),W=333,H=150,top=6,rowH=26,gap=4;
+  const seq=[[2,22],[3,38],[2,20],[3,34],[2,26],[1,14],[2,30],[3,12],[2,28],[1,24],[0,4],[2,32],[1,28],[2,26],[3,0],[1,34],[0,6],[2,22],[1,32],[2,18],[1,6]];
+  const names=['Awake','REM','Light','Deep'];
+  const colors=['var(--orange)','var(--cyan)','var(--indigo)','var(--indigo)'];
+  const op=[1,1,.7,1];
+  const total=seq.reduce((a,s)=>a+s[1],0);
+  const y=s=>top+s*(rowH+gap);
+  [0,1,2,3].forEach(s=>el(svg,'rect',{x:0,y:y(s),width:W,height:rowH,rx:6,fill:'var(--track)'}));
+  let x=0,prev=null;
+  seq.filter(q=>q[1]>0).forEach(([s,m])=>{const w=m/total*W;
+    if(prev!==null)el(svg,'rect',{x:x-1,y:Math.min(y(prev),y(s))+rowH/2,width:2,height:Math.abs(y(prev)-y(s)),fill:'var(--label3)','fill-opacity':.5});
+    el(svg,'rect',{x:x,y:y(s),width:Math.max(w,2),height:rowH,rx:4,fill:colors[s],'fill-opacity':op[s]});prev=s;x+=w});
+  ['11 pm','2 am','6 am'].forEach((t,i)=>el(svg,'text',{x:[2,150,300][i],y:H-2,'font-size':11,fill:'var(--label3)'},t));
+})();
+
+// HRV 30 days, deterministic
+(function(){
+  const svg=document.getElementById('hrv'),W=333,H=150,pad=8,lo=38,hi=72;
+  const d=Array.from({length:30},(_,i)=>52+7*Math.sin(i/3.1)+4*Math.sin(i*1.7)+(i>24?(i-24)*1.2:0));
+  const X=i=>pad+i*(W-2*pad)/29,Y=v=>H-24-(v-lo)/(hi-lo)*(H-40);
+  el(svg,'rect',{x:0,y:Y(62),width:W,height:Y(46)-Y(62),rx:6,fill:'var(--track)'});
+  el(svg,'path',{d:d.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:'var(--green)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  el(svg,'circle',{cx:X(29),cy:Y(d[29]),r:5,fill:'var(--green)',stroke:'var(--surface)','stroke-width':2.5});
+  ['30 days ago','Today'].forEach((t,i)=>el(svg,'text',{x:i?W-2:2,y:H-4,'font-size':11,fill:'var(--label3)','text-anchor':i?'end':'start'},t));
+})();
+
+// BP: systolic estimate with +/-10 band widening since calibration
+(function(){
+  const svg=document.getElementById('bp'),W=333,H=120,pad=6,lo=106,hi=138,n=14;
+  const d=Array.from({length:n},(_,i)=>121+3*Math.sin(i/2)+1.5*Math.sin(i*2.3));
+  const X=i=>pad+i*(W-2*pad)/(n-1),Y=v=>H-22-(v-lo)/(hi-lo)*(H-34);
+  const band=i=>5+i*0.4;
+  const up=d.map((v,i)=>[X(i),Y(v+band(i))]),dn=d.map((v,i)=>[X(i),Y(v-band(i))]).reverse();
+  el(svg,'path',{d:'M'+up.concat(dn).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',fill:'var(--track)'});
+  el(svg,'path',{d:d.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:'var(--pink)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  el(svg,'circle',{cx:X(8),cy:Y(d[8]),r:5,fill:'var(--surface)',stroke:'var(--label)','stroke-width':2});
+  el(svg,'text',{x:X(8),y:H-4,'font-size':11,fill:'var(--label3)','text-anchor':'middle'},'Cuff reading');
+  el(svg,'text',{x:W-2,y:H-4,'font-size':11,fill:'var(--label3)','text-anchor':'end'},'Today');
+})();
+
+// Theme toggle
+(function(){
+  const r=document.documentElement,b=document.getElementById('theme');
+  const set=t=>{r.setAttribute('data-theme',t);b.textContent=t==='dark'?'Switch to light':'Switch to dark'};
+  set(location.hash==='#light'?'light':location.hash==='#dark'?'dark':matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  b.addEventListener('click',()=>set(r.getAttribute('data-theme')==='dark'?'light':'dark'));
+})();
+</script>
+</body>
+</html>
