@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------- personal data / third-party binaries
+# Never commit recordings (personal health data), the Samsung SDK, or APKs.
+recordings/
+*.aar
+*.apk
+*.aab
+samsung-sdk/
+papers/
+
+# ---------------------------------------------------------------- Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.keystore
+*.jks
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---------------------------------------------------------------- Xcode / iOS
+# The Xcode project is generated from ios/project.yml with XcodeGen.
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+ios/build*/
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+.swiftpm/
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# ---------------------------------------------------------------- misc
+.DS_Store
+*.log
+*.tmp
+*.swp
