@@ -22,6 +22,12 @@ jobs:
                   t["dependencies"] = [d for d in t["dependencies"] if not (isinstance(d, dict) and d.get("target") == "OpenFitWidgets")]
           with open("project.yml", "w") as f: yaml.safe_dump(data, f, sort_keys=False)
           '
+          python3 -c '
+          p = "OpenFit/Link/SyncClient.swift"
+          s = open(p).read()
+          s = s.replace("(offset == 0 ? 1 : 0) | (end == data.count ? 2 : 0)", "UInt8((offset == 0 ? 1 : 0) | (end == data.count ? 2 : 0))")
+          open(p, "w").write(s)
+          '
           xcodegen generate
           xcodebuild -project OpenFit.xcodeproj \
             -target OpenFit \
