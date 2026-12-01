@@ -1,0 +1,22 @@
+name: Build OpenFit IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build Unsigned IPA
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project OpenFit.xcodeproj -scheme OpenFit -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/OpenFit.app Payload/
+          zip -r OpenFit.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenFit-IPA
+          path: ios/OpenFit.ipa
