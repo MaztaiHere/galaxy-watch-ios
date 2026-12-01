@@ -11,6 +11,15 @@ jobs:
       - name: Build Unsigned IPA
         working-directory: ios
         run: |
+          python3 -c '
+          import yaml
+          with open("project.yml") as f: data = yaml.safe_load(f)
+          data.get("targets", {}).pop("OpenFitWidgets", None)
+          for t in data.get("targets", {}).values():
+              if "dependencies" in t:
+                  t["dependencies"] = [d for d in t["dependencies"] if d.get("target") != "OpenFitWidgets"]
+          with open("project.yml", "w") as f: yaml.safe_dump(data, f)
+          ' || sed -i '' '/OpenFitWidgets/d' project.yml
           xcodegen generate
           xcodebuild -project OpenFit.xcodeproj \
             -target OpenFit \
