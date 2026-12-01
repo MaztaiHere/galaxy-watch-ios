@@ -13,7 +13,7 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project OpenFit.xcodeproj \
-            -scheme OpenFit \
+            -target OpenFit \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -23,6 +23,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_ENTITLEMENTS="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" \
             clean build
           mkdir -p Payload
           cp -r out/OpenFit.app Payload/
