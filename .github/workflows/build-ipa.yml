@@ -12,9 +12,18 @@ jobs:
         working-directory: ios
         run: |
           xcodegen generate
-          xcodebuild -project OpenFit.xcodeproj -scheme OpenFit -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project OpenFit.xcodeproj \
+            -scheme OpenFit \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CONFIGURATION_BUILD_DIR="$PWD/out" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
           mkdir -p Payload
-          cp -r build/Release-iphoneos/OpenFit.app Payload/
+          cp -r out/OpenFit.app Payload/
           zip -r OpenFit.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
