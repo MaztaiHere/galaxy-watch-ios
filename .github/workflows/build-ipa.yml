@@ -6,8 +6,10 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install Tools
+        run: |
+          brew install xcodegen
+          pip3 install --break-system-packages pyyaml
       - name: Build Unsigned IPA
         working-directory: ios
         run: |
@@ -16,10 +18,10 @@ jobs:
           with open("project.yml") as f: data = yaml.safe_load(f)
           data.get("targets", {}).pop("OpenFitWidgets", None)
           for t in data.get("targets", {}).values():
-              if "dependencies" in t:
-                  t["dependencies"] = [d for d in t["dependencies"] if d.get("target") != "OpenFitWidgets"]
-          with open("project.yml", "w") as f: yaml.safe_dump(data, f)
-          ' || sed -i '' '/OpenFitWidgets/d' project.yml
+              if "dependencies" in t and isinstance(t["dependencies"], list):
+                  t["dependencies"] = [d for d in t["dependencies"] if not (isinstance(d, dict) and d.get("target") == "OpenFitWidgets")]
+          with open("project.yml", "w") as f: yaml.safe_dump(data, f, sort_keys=False)
+          '
           xcodegen generate
           xcodebuild -project OpenFit.xcodeproj \
             -target OpenFit \
